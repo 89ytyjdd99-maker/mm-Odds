@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Top 5 Leagues MM Odds</title>
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MM Odds Pro">
+
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f172a'/><circle cx='50' cy='50' r='34' fill='%2322c55e'/><text x='50' y='63' font-size='40' text-anchor='middle' fill='%23052e16'>⚽</text></svg>">
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #0b1120;
+            color: #f8fafc;
+            margin: 0;
+            padding: env(safe-area-inset-top, 20px) 12px env(safe-area-inset-bottom, 20px) 12px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        .header { text-align: center; margin: 8px 0 12px; }
+        .header h1 { font-size: 18px; color: #38bdf8; margin: 0 0 3px; }
+        .header p { font-size: 11px; color: #94a3b8; margin: 0; }
+
+        .league-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            scrollbar-width: none;
+        }
+        .league-tabs::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            background: #22c55e;
+            color: #052e16;
+            border-color: #22c55e;
+        }
+
+        .season-box {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .season-title {
+            font-size: 12px;
+            color: #fbbf24;
+            font-weight: bold;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .season-row-label {
+            font-size: 10px;
+            color: #94a3b8;
+            margin: 6px 0 4px;
+            font-weight: bold;
+        }
+        .season-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            text-align: center;
+        }
+        .s-item { background: rgba(15, 23, 42, 0.75); padding: 6px 4px; border-radius: 8px; }
+        .s-num { font-size: 17px; font-weight: bold; }
+        .s-pct { font-size: 10px; color: #94a3b8; }
+
+        .controls {
+            background: #1e293b;
+            padding: 8px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+        select {
+            background: #334155;
+            color: white;
+            border: none;
+            padding: 9px;
+            border-radius: 8px;
+            font-size: 13px;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .sum-card {
+            background: #1e293b;
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+        }
+        .sum-card h3 {
+            margin: 0 0 5px;
+            font-size: 10px;
+            color: #94a3b8;
+            text-align: center;
+        }
+        .sum-split {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        .sum-split div strong { font-size: 16px; display: block; }
+        .sum-split div span { font-size: 10px; color: #cbd5e1; }
+
+        .match-card {
+            background: #1e293b;
+            border-radius: 10px;
+            padding: 11px;
+            margin-bottom: 9px;
+            border-left: 4px solid #64748b;
+        }
+        .match-card.underdog-won { border-left-color: #22c55e; }
+        .match-card.fav-won { border-left-color: #f87171; }
+
+        .odds-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 7px;
+            flex-wrap: wrap;
+        }
+        .mm-badge {
+            background: #0f172a;
+            color: #fbbf24;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #334155;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        .mm-badge.goal { color: #38bdf8; }
+
+        .teams {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+        .fav-star { color: #fbbf24; font-size: 11px; }
+
+        .results-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+            border-top: 1px solid #334155;
+            padding-top: 7px;
+            font-size: 10px;
+        }
+        .res-pill {
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-align: center;
+            flex: 1;
+        }
+        .res-pill.ud { background: #22c55e; color: #052e16; }
+        .res-pill.fav { background: #ef4444; color: #fff; }
+        .res-pill.over { background: #0284c7; color: #fff; }
+        .res-pill.under { background: #a855f7; color: #fff; }
+        .res-pill.push { background: #475569; color: #f8fafc; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>⚽ Top 5 Leagues (မြန်မာကြေးစနစ်)</h1>
+        <p>ဘော်ဒီ + ဂိုးပေါင်း ရာသီအစမှ ယခုထိ မှတ်တမ်း</p>
+    </div>
+
+    <div class="league-tabs">
+        <button class="tab-btn active" onclick="selectLeague('EPL', this)">🏴󠁧󠁢󠁥󠁮󠁧󠁿 အင်္ဂလန် (EPL)</button>
+        <button class="tab-btn" onclick="selectLeague('ESP', this)">🇪🇸 စပိန် (La Liga)</button>
+        <button class="tab-btn" onclick="selectLeague('FRA', this)">🇫🇷 ပြင်သစ် (Ligue 1)</button>
+        <button class="tab-btn" onclick="selectLeague('ITA', this)">🇮🇹 အီတလီ (Serie A)</button>
+        <button class="tab-btn" onclick="selectLeague('GER', this)">🇩🇪 ဂျာမနီ (Bundesliga)</button>
+    </div>
+
+    <div class="season-box">
+        <div class="season-title">
+            <span id="seasonLeagueTitle">📊 အင်္ဂလန် ပရီးမီးယားလိဂ် (Season Total)</span>
+            <span id="totalMatchesLabel">0 ပွဲ</span>
+        </div>
+
+        <div class="season-row-label">၁။ ဘော်ဒီကြေး ရလဒ် (Body Odds)</div>
+        <div class="season-stats">
+            <div class="s-item">
+                <div class="s-num" style="color: #22c55e;" id="seasonUdCount">0</div>
+                <div style="font-size:10px;">ကြေးအောက်</div>
+                <div class="s-pct" id="seasonUdPct">0%</div>
+            </div>
+            <div class="s-item">
+                <div class="s-num" style="color: #f87171;" id="seasonFavCount">0</div>
+                <div style="font-size:10px;">ကြေးပေါ်</div>
+                <div class="s-pct" id="seasonFavPct">0%</div>
+            </div>
+            <div class="s-item">
+                <div class="s-num" style="color: #94a3b8;" id="seasonBodyPush">0</div>
+                <div style="font-size:10px;">ဘော်ဒီပြား</div>
+                <div class="s-pct" id="seasonBodyPushPct">0%</div>
+            </div>
+        </div>
+
+        <div class="season-row-label">၂။ ဂိုးပေါင်းကြေး ရလဒ် (Over / Under)</div>
+        <div class="season-stats">
+            <div class="s-item">
+                <div class="s-num" style="color: #38bdf8;" id="seasonOverCount">0</div>
+                <div style="font-size:10px;">ဂိုးပေါ် (Over)</div>
+                <div class="s-pct" id="seasonOverPct">0%</div>
+            </div>
+            <div class="s-item">
+                <div class="s-num" style="color: #c084fc;" id="seasonUnderCount">0</div>
+                <div style="font-size:10px;">ဂိုးအောက် (Under)</div>
+                <div class="s-pct" id="seasonUnderPct">0%</div>
+            </div>
+            <div class="s-item">
+                <div class="s-num" style="color: #94a3b8;" id="seasonGoalPush">0</div>
+                <div style="font-size:10px;">ဂိုးပေါင်းပြား</div>
+                <div class="s-pct" id="seasonGoalPushPct">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <select id="weekSelect" onchange="renderMatches()"></select>
+    </div>
+
+    <div class="summary-grid">
+        <div class="sum-card">
+            <h3>ရွေးထားသည့် ဘော်ဒီရလဒ်</h3>
+            <div class="sum-split">
+                <div><strong style="color:#22c55e;" id="udCount">0</strong><span>ကြေးအောက်</span></div>
+                <div><strong style="color:#f87171;" id="favCount">0</strong><span>ကြေးပေါ်</span></div>
+                <div><strong style="color:#94a3b8;" id="bPushCount">0</strong><span>ပြား</span></div>
+            </div>
+        </div>
+        <div class="sum-card">
+            <h3>ရွေးထားသည့် ဂိုးပေါင်းရလဒ်</h3>
+            <div class="sum-split">
+                <div><strong style="color:#38bdf8;" id="overCount">0</strong><span>ဂိုးပေါ်</span></div>
+                <div><strong style="color:#c084fc;" id="underCount">0</strong><span>ဂိုးအောက်</span></div>
