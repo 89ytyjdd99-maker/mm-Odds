@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Live Top 5 Leagues MM Odds</title>
+<title>Live 2026-27 Top 5 Leagues</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
@@ -34,81 +34,79 @@ select{background:#334155;color:#fff;border:none;padding:9px;border-radius:8px;f
 </head>
 <body>
 <div class="container">
-<div class="header"><h1>⚽ Live Top 5 Leagues (2026-27)</h1><p>ရာသီအစမှ ယခုထိ ပွဲရလဒ်အစစ်များ</p></div>
+<div class="header"><h1>⚽ Live Top 5 Leagues (2026-27)</h1><p>လက်ရှိရာသီ ပွဲရလဒ်အစစ်များ (Football-Data API)</p></div>
 <div class="api-bar">
-<input type="text" id="apiKeyInput" placeholder="API-Football Key ထည့်ပါ...">
+<input type="text" id="apiKeyInput" placeholder="Football-Data Token ထည့်ပါ...">
 <button onclick="saveKeyAndLoad()">ချိတ်ဆက်မည်</button>
 </div>
 <div class="league-tabs">
-<button class="tab-btn active" onclick="selectLeague(39,this)">🏴󠁧󠁢󠁥󠁮󠁧󠁿 အင်္ဂလန် (EPL)</button>
-<button class="tab-btn" onclick="selectLeague(140,this)">🇪🇸 စပိန် (La Liga)</button>
-<button class="tab-btn" onclick="selectLeague(61,this)">🇫🇷 ပြင်သစ် (Ligue 1)</button>
-<button class="tab-btn" onclick="selectLeague(135,this)">🇮🇹 အီတလီ (Serie A)</button>
-<button class="tab-btn" onclick="selectLeague(78,this)">🇩🇪 ဂျာမနီ (Bundesliga)</button>
+<button class="tab-btn active" onclick="selectLeague('PL',this)">🏴󠁧󠁢󠁥󠁮󠁧󠁿 အင်္ဂလန် (EPL)</button>
+<button class="tab-btn" onclick="selectLeague('PD',this)">🇪🇸 စပိန် (La Liga)</button>
+<button class="tab-btn" onclick="selectLeague('FL1',this)">🇫🇷 ပြင်သစ် (Ligue 1)</button>
+<button class="tab-btn" onclick="selectLeague('SA',this)">🇮🇹 အီတလီ (Serie A)</button>
+<button class="tab-btn" onclick="selectLeague('BL1',this)">🇩🇪 ဂျာမနီ (Bundesliga)</button>
 </div>
 <div class="season-box">
-<div class="season-title"><span>📊 ရာသီအစမှ ယခုထိ စုစုပေါင်း</span><span id="totalMatchesLabel">0 ပွဲ</span></div>
+<div class="season-title"><span>📊 2026-27 ရာသီအစမှ ယခုထိ စုစုပေါင်း</span><span id="totalMatchesLabel">0 ပွဲ</span></div>
 <div class="season-stats">
 <div class="s-item"><div class="s-num" style="color:#22c55e" id="homeWinCount">0</div><div style="font-size:10px">အိမ်ရှင်နိုင်</div><div class="s-pct" id="homeWinPct">0%</div></div>
 <div class="s-item"><div class="s-num" style="color:#fbbf24" id="awayWinCount">0</div><div style="font-size:10px">ဧည့်သည်နိုင်</div><div class="s-pct" id="awayWinPct">0%</div></div>
 <div class="s-item"><div class="s-num" style="color:#38bdf8" id="over25Count">0</div><div style="font-size:10px">၃ ဂိုးနှင့်အထက်</div><div class="s-pct" id="over25Pct">0%</div></div>
 </div>
 </div>
-<div class="controls"><select id="roundSelect" onchange="renderMatches()"><option value="ALL">📅 ပွဲစဉ်အားလုံး (All Rounds)</option></select></div>
-<div id="matchList"><div class="loading">အပေါ်က အကွက်ထဲမှာ API Key ထည့်ပြီး "ချိတ်ဆက်မည်" ကို နှိပ်ပါ</div></div>
+<div class="controls"><select id="roundSelect" onchange="renderMatches()"><option value="ALL">📅 ပွဲစဉ်အားလုံး (All Matchdays)</option></select></div>
+<div id="matchList"><div class="loading">Email မှ ရလာသော Football-Data Token ထည့်ပြီး "ချိတ်ဆက်မည်" နှိပ်ပါ</div></div>
 </div>
 <script>
-let currentLeagueId=39;
-let allFixtures=new Array();
-const savedKey=localStorage.getItem("fb_api_key")||"YOUR_API_KEY_HERE";
-if(savedKey!=="YOUR_API_KEY_HERE")document.getElementById("apiKeyInput").value=savedKey;
+let currentCode="PL";
+let allMatches=new Array();
+const savedKey=localStorage.getItem("fd_api_token")||"";
+if(savedKey)document.getElementById("apiKeyInput").value=savedKey;
 
 function saveKeyAndLoad(){
 const k=document.getElementById("apiKeyInput").value.trim();
-if(!k)return alert("API Key အရင်ထည့်ပါ ဘရို");
-localStorage.setItem("fb_api_key",k);
-fetchLiveSeason();
+if(!k)return alert("Token အရင်ထည့်ပါ ဘရို");
+localStorage.setItem("fd_api_token",k);
+fetchLiveMatches();
 }
-function selectLeague(id,btn){
-currentLeagueId=id;
+function selectLeague(code,btn){
+currentCode=code;
 document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
 btn.classList.add("active");
-fetchLiveSeason();
+fetchLiveMatches();
 }
-async function fetchLiveSeason(){
-const key=localStorage.getItem("fb_api_key");
-if(!key||key==="YOUR_API_KEY_HERE")return;
+async function fetchLiveMatches(){
+const token=localStorage.getItem("fd_api_token");
+if(!token)return;
 document.getElementById("matchList").innerHTML=`<div class="loading">⏳ 2026-27 ရာသီ ပွဲရလဒ်အစစ်များ ဆွဲယူနေပါသည်...</div>`;
+const targetUrl="https://" + "api.football-data.org/v4/competitions/" + currentCode + "/matches?status=FINISHED";
+const proxyUrl="https://" + "corsproxy.io/?" + encodeURIComponent(targetUrl);
 try{
-const res=await fetch("https://" + "v3.football.api-sports.io/fixtures?league=" + currentLeagueId + "&season=2026&status=FT",{
-
-headers:{"x-apisports-key":key}
-});
+const res=await fetch(proxyUrl,{headers:{"X-Auth-Token":token}});
 const data=await res.json();
-if(data.errors&&Object.keys(data.errors).length>0){
-document.getElementById("matchList").innerHTML=`<div class="loading" style="color:#f87171">API Error: ${JSON.stringify(data.errors)}</div>`;
+if(data.message){
+document.getElementById("matchList").innerHTML=`<div class="loading" style="color:#f87171">Error: ${data.message}</div>`;
 return;
 }
-allFixtures=data.response||new Array();
-allFixtures.reverse();
-updateRoundsAndStats();
+allMatches=(data.matches||new Array()).reverse();
+updateStatsAndDropdown();
 renderMatches();
 }catch(e){
-document.getElementById("matchList").innerHTML=`<div class="loading" style="color:#f87171">အင်တာနက် သို့မဟုတ် API ချိတ်ဆက်မှု မအောင်မြင်ပါ</div>`;
+document.getElementById("matchList").innerHTML=`<div class="loading" style="color:#f87171">ချိတ်ဆက်မှု မအောင်မြင်ပါ၊ Token ပြန်စစ်ပေးပါ</div>`;
 }
 }
-function updateRoundsAndStats(){
-const rounds=new Set();
-let tot=allFixtures.length,hw=0,aw=0,ov=0;
-allFixtures.forEach(item=>{
-rounds.add(item.league.round);
-const hg=item.goals.home,ag=item.goals.away;
+function updateStatsAndDropdown(){
+const mds=new Set();
+let tot=allMatches.length,hw=0,aw=0,ov=0;
+allMatches.forEach(m=>{
+mds.add(m.matchday);
+const hg=m.score.fullTime.home,ag=m.score.fullTime.away;
 if(hg>ag)hw++;else if(ag>hg)aw++;
 if((hg+ag)>2.5)ov++;
 });
 const sel=document.getElementById("roundSelect");
-let opt=`<option value="ALL">📅 ရာသီအစမှ ယခုထိ ပွဲစဉ်အားလုံး (${tot} ပွဲ)</option>`;
-rounds.forEach(r=>opt+=`<option value="${r}">${r}</option>`);
+let opt=`<option value="ALL">📅 2026-27 ရာသီအစမှ ယခုထိ ပွဲစဉ်အားလုံး (${tot} ပွဲ)</option>`;
+Array.from(mds).sort((a,b)=>b-a).forEach(d=>opt+=`<option value="${d}">Matchday ${d}</option>`);
 sel.innerHTML=opt;
 const p=v=>tot?Math.round(v/tot*100)+"%":"0%";
 document.getElementById("totalMatchesLabel").innerText=tot+" ပွဲ";
@@ -117,18 +115,18 @@ document.getElementById("awayWinCount").innerText=aw;document.getElementById("aw
 document.getElementById("over25Count").innerText=ov;document.getElementById("over25Pct").innerText=p(ov);
 }
 function renderMatches(){
-const rFilter=document.getElementById("roundSelect").value;
-const list=rFilter==="ALL"?allFixtures:allFixtures.filter(x=>x.league.round===rFilter);
+const mdFilter=document.getElementById("roundSelect").value;
+const list=mdFilter==="ALL"?allMatches:allMatches.filter(x=>String(x.matchday)===mdFilter);
 let html="";
-list.forEach(item=>{
-const dt=new Date(item.fixture.date).toLocaleDateString("en-GB",{day:"2-digit",month:"short"});
-const hg=item.goals.home,ag=item.goals.away;
+list.forEach(m=>{
+const dt=new Date(m.utcDate).toLocaleDateString("en-GB",{day:"2-digit",month:"short"});
+const hg=m.score.fullTime.home,ag=m.score.fullTime.away;
 const tot=hg+ag;
-html+=`<div class="match-card"><div class="odds-header"><span>${item.league.round} • ${dt}</span><span>စုစုပေါင်း: ${tot} ဂိုး</span></div><div class="teams"><span>${item.teams.home.name}</span><span style="color:#38bdf8;font-size:15px">${hg} - ${ag}</span><span>${item.teams.away.name}</span></div></div>`;
+html+=`<div class="match-card"><div class="odds-header"><span>Matchday ${m.matchday} • ${dt}</span><span>စုစုပေါင်း: ${tot} ဂိုး</span></div><div class="teams"><span>${m.homeTeam.shortName||m.homeTeam.name}</span><span style="color:#38bdf8;font-size:15px">${hg} - ${ag}</span><span>${m.awayTeam.shortName||m.awayTeam.name}</span></div></div>`;
 });
 document.getElementById("matchList").innerHTML=html||`<div class="loading">ပွဲစဉ် မရှိသေးပါ</div>`;
 }
-if(savedKey!=="85fb25901e9b3ee059c0d0b0c4390158")fetchLiveSeason();
+if(savedKey)fetchLiveMatches();
 </script>
 </body>
 </html>
