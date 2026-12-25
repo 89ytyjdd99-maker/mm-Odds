@@ -9,20 +9,19 @@
 <meta name="apple-mobile-web-app-title" content="MM Odds Pro">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f172a'/><circle cx='50' cy='50' r='34' fill='%2322c55e'/><text x='50' y='63' font-size='40' text-anchor='middle' fill='%23052e16'>⚽</text></svg>">
 <style>
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0b1120;color:#f8fafc;margin:0;padding:env(safe-area-inset-top,20px) 12px env(safe-area-inset-bottom,20px) 12px;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,sans-serif;background:#0b1120;color:#f8fafc;margin:0;padding:env(safe-area-inset-top,20px) 12px 20px}
 .container{max-width:600px;margin:0 auto}
 .header{text-align:center;margin:8px 0 12px}
 .header h1{font-size:18px;color:#38bdf8;margin:0 0 3px}
 .header p{font-size:11px;color:#94a3b8;margin:0}
 .league-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;scrollbar-width:none}
-.league-tabs::-webkit-scrollbar{display:none}
-.tab-btn{background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap;cursor:pointer}
+.tab-btn{background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap}
 .tab-btn.active{background:#22c55e;color:#052e16;border-color:#22c55e}
-.season-box{background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%);border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:12px}
+.season-box{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:12px}
 .season-title{font-size:12px;color:#fbbf24;font-weight:bold;margin-bottom:6px;display:flex;justify-content:space-between}
 .season-row-label{font-size:10px;color:#94a3b8;margin:6px 0 4px;font-weight:bold}
 .season-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
-.s-item{background:rgba(15,23,42,0.75);padding:6px 4px;border-radius:8px}
+.s-item{background:#0f172a;padding:6px 4px;border-radius:8px}
 .s-num{font-size:17px;font-weight:bold}
 .s-pct{font-size:10px;color:#94a3b8}
 .controls{background:#1e293b;padding:8px;border-radius:10px;margin-bottom:12px}
@@ -52,10 +51,7 @@ select{background:#334155;color:#fff;border:none;padding:9px;border-radius:8px;f
 </head>
 <body>
 <div class="container">
-  <div class="header">
-    <h1>⚽ Top 5 Leagues (မြန်မာကြေးစနစ်)</h1>
-    <p>ဘော်ဒီ + ဂိုးပေါင်း ရာသီအစမှ ယခုထိ မှတ်တမ်း</p>
-  </div>
+  <div class="header"><h1>⚽ Top 5 Leagues (မြန်မာကြေးစနစ်)</h1><p>ဘော်ဒီ + ဂိုးပေါင်း ရာသီအစမှ ယခုထိ မှတ်တမ်း</p></div>
   <div class="league-tabs">
     <button class="tab-btn active" onclick="selectLeague('EPL',this)">🏴󠁧󠁢󠁥󠁮󠁧󠁿 အင်္ဂလန် (EPL)</button>
     <button class="tab-btn" onclick="selectLeague('ESP',this)">🇪🇸 စပိန် (La Liga)</button>
@@ -64,10 +60,7 @@ select{background:#334155;color:#fff;border:none;padding:9px;border-radius:8px;f
     <button class="tab-btn" onclick="selectLeague('GER',this)">🇩🇪 ဂျာမနီ (Bundesliga)</button>
   </div>
   <div class="season-box">
-    <div class="season-title">
-      <span id="seasonLeagueTitle">📊 အင်္ဂလန် ပရီးမီးယားလိဂ် (Season Total)</span>
-      <span id="totalMatchesLabel">0 ပွဲ</span>
-    </div>
+    <div class="season-title"><span id="seasonLeagueTitle">📊 အင်္ဂလန် ပရီးမီးယားလိဂ်</span><span id="totalMatchesLabel">0 ပွဲ</span></div>
     <div class="season-row-label">၁။ ဘော်ဒီကြေး ရလဒ် (Body Odds)</div>
     <div class="season-stats">
       <div class="s-item"><div class="s-num" style="color:#22c55e" id="seasonUdCount">0</div><div style="font-size:10px">ကြေးအောက်</div><div class="s-pct" id="seasonUdPct">0%</div></div>
@@ -83,28 +76,16 @@ select{background:#334155;color:#fff;border:none;padding:9px;border-radius:8px;f
   </div>
   <div class="controls"><select id="weekSelect" onchange="renderMatches()"></select></div>
   <div class="summary-grid">
-    <div class="sum-card">
-      <h3>ရွေးထားသည့် ဘော်ဒီရလဒ်</h3>
-      <div class="sum-split">
-        <div><strong style="color:#22c55e" id="udCount">0</strong><span>ကြေးအောက်</span></div>
-        <div><strong style="color:#f87171" id="favCount">0</strong><span>ကြေးပေါ်</span></div>
-        <div><strong style="color:#94a3b8" id="bPushCount">0</strong><span>ပြား</span></div>
-      </div>
-    </div>
-    <div class="sum-card">
-      <h3>ရွေးထားသည့် ဂိုးပေါင်းရလဒ်</h3>
-      <div class="sum-split">
-        <div><strong style="color:#38bdf8" id="overCount">0</strong><span>ဂိုးပေါ်</span></div>
-        <div><strong style="color:#c084fc" id="underCount">0</strong><span>ဂိုးအောက်</span></div>
-        <div><strong style="color:#94a3b8" id="gPushCount">0</strong><span>ပြား</span></div>
-      </div>
-    </div>
+    <div class="sum-card"><h3>ရွေးထားသည့် ဘော်ဒီရလဒ်</h3><div class="sum-split"><div><strong style="color:#22c55e" id="udCount">0</strong><span>ကြေးအောက်</span></div><div><strong style="color:#f87171" id="favCount">0</strong><span>ကြေးပေါ်</span></div><div><strong style="color:#94a3b8" id="bPushCount">0</strong><span>ပြား</span></div></div></div>
+    <div class="sum-card"><h3>ရွေးထားသည့် ဂိုးပေါင်းရလဒ်</h3><div class="sum-split"><div><strong style="color:#38bdf8" id="overCount">0</strong><span>ဂိုးပေါ်</span></div><div><strong style="color:#c084fc" id="underCount">0</strong><span>ဂိုးအောက်</span></div><div><strong style="color:#94a3b8" id="gPushCount">0</strong><span>ပြား</span></div></div></div>
   </div>
   <div id="matchList"></div>
 </div>
 <script>
 let currentLeague="EPL";
-const leagueNames={EPL:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 အင်္ဂလန် ပရီးမီးယားလိဂ်",ESP:"🇪🇸 စပိန် လာလီဂါ (La Liga)",FRA:"🇫🇷 ပြင်သစ် လီဂူးဝမ်း (Ligue 1)",ITA:"🇮🇹 အီတလီ စီးရီးအေ (Serie A)",GER:"🇩🇪 ဂျာမနီ ဘွန်ဒက်လီဂါ (Bundesliga)"};
-const allLeaguesData={
-EPL:{"ပြီးခဲ့သည့်အပတ် (Week 17)":[{home:"Aston Villa",away:"Man City",score:"2 - 1",favSide:"AWAY",hdp:0.5,mmText:"မန်စီးတီး -50",ouLine:3.0,ouText:"3-25"},{home:"Crystal Palace",away:"Arsenal",score:"1 - 5",favSide:"AWAY",hdp:1.0,mmText:"အာဆင်နယ် 1-30",ouLine:2.5,ouText:"2+80"},{home:"Tottenham",away:"Liverpool",score:"3 - 6",favSide:"AWAY",hdp:0.75,mmText:"လီဗာပူး 1-80",ouLine:3.5,ouText:"3+60"},{home:"Man Utd",away:"Bournemouth",score:"0 - 3",favSide:"HOME",hdp:0.75,mmText:"မန်ယူ 1-70",ouLine:3.0,ouText:"3-35"},{home:"Everton",away:"Chelsea",score:"0 - 0",favSide:"AWAY",hdp:0.75,mmText:"ချဲလ်ဆီး 1-75",ouLine:2.75,ouText:"3-80"}],"ရာသီအစပိုင်း (Week 1)":[{home:"Man Utd",away:"Fulham",score:"1 - 0",favSide:"HOME",hdp:1.0,mmText:"မန်ယူ 1-40",ouLine:3.0,ouText:"3-35"},{home:"Ipswich",away:"Liverpool",score:"0 - 2",favSide:"AWAY",hdp:1.5,mmText:"လီဗာပူး 1+50",ouLine:3.25,ouText:"3+30"},{home:"Chelsea",away:"Man City",score:"0 - 2",favSide:"AWAY",hdp:0.5,mmText:"မန်စီးတီး -40",ouLine:3.0,ouText:"3-25"}]},
-ESP:{"ပြီးခဲ့သည့်အပတ် (La Liga)":[{home:"Barcelona",away:"Atletico Madrid",score:"1 - 2",favSide:"HOME",hdp:0.75,mmText:"ဘာစီလိုနာ 1-75",ouLine:3.0,ouText:"3-20"},{home:"Real Madrid",away:"Sevilla",score:"4 - 2",favSide:"HOME",hdp:1.5,mmText:"ရီးရဲလ် 1+50",ouLine:3.0,ouText:"3-30"},{home:"Real Sociedad",away:"Celta Vigo",score:"0 - 2",favSide:"HOME",hdp:0.75,mmText:"ဆိုစီဒက် 1-70",ouLine:2.25,ouText:"2+40"},{home:"Getafe",away:"Mallorca",score:"0 - 1",favSide:"HOME",hdp:0.25,mmText:"ဂီတာဖေး -25",ouLine:1.75,ouText:"2-70"}],"ရာသီအစပိုင်း (La Liga)":[{home:"Mallorca",away:"Real Madrid",score:"1 - 1",favSide:"AWAY",hdp:1.25,mmText:"ရီးရဲလ် 1+40",ouLine:2.75,ouText:"3-80"},{home:"Valencia",away:"Barcelona",score:"1 - 2",favSide:"AWAY",hdp:0.75,mmText:"ဘာစီလိုနာ 1-75",ouLine:2.75,ouText:"3-85"}]},
+const leagueNames={EPL:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 အင်္ဂလန် (EPL)",ESP:"🇪🇸 စပိန် (La Liga)",FRA:"🇫🇷 ပြင်သစ် (Ligue 1)",ITA:"🇮🇹 အီတလီ (Serie A)",GER:"🇩🇪 ဂျာမနီ (Bundesliga)"};
+const db={
+EPL:{"ပြီးခဲ့သည့်အပတ် (Week 17)":[{h:"Aston Villa",a:"Man City",s:"2 - 1",f:"AWAY",hdp:0.5,mm:"မန်စီးတီး -50",ou:3.0,out:"3-25"},{h:"Crystal Palace",a:"Arsenal",s:"1 - 5",f:"AWAY",hdp:1.0,mm:"အာဆင်နယ် 1-30",ou:2.5,out:"2+80"},{h:"Tottenham",a:"Liverpool",s:"3 - 6",f:"AWAY",hdp:0.75,mm:"လီဗာပူး 1-80",ou:3.5,out:"3+60"},{h:"Man Utd",a:"Bournemouth",s:"0 - 3",f:"HOME",hdp:0.75,mm:"မန်ယူ 1-70",ou:3.0,out:"3-35"},{h:"Everton",a:"Chelsea",s:"0 - 0",f:"AWAY",hdp:0.75,mm:"ချဲလ်ဆီး 1-75",ou:2.75,out:"3-80"}],"ရာသီအစပိုင်း (Week 1)":[{h:"Man Utd",a:"Fulham",s:"1 - 0",f:"HOME",hdp:1.0,mm:"မန်ယူ 1-40",ou:3.0,out:"3-35"},{h:"Ipswich",a:"Liverpool",s:"0 - 2",f:"AWAY",hdp:1.5,mm:"လီဗာပူး 1+50",ou:3.25,out:"3+30"},{h:"Chelsea",a:"Man City",s:"0 - 2",f:"AWAY",hdp:0.5,mm:"မန်စီးတီး -40",ou:3.0,out:"3-25"}]},
+ESP:{"ပြီးခဲ့သည့်အပတ် (La Liga)":[{h:"Barcelona",a:"Atletico Madrid",s:"1 - 2",f:"HOME",hdp:0.75,mm:"ဘာစီလိုနာ 1-75",ou:3.0,out:"3-20"},{h:"Real Madrid",a:"Sevilla",s:"4 - 2",f:"HOME",hdp:1.5,mm:"ရီးရဲလ် 1+50",ou:3.0,out:"3-30"},{h:"Real Sociedad",a:"Celta Vigo",s:"0 - 2",f:"HOME",hdp:0.75,mm:"ဆိုစီဒက် 1-70",ou:2.25,out:"2+40"},{h:"Getafe",a:"Mallorca",s:"0 - 1",f:"HOME",hdp:0.25,mm:"ဂီတာဖေး -25",ou:1.75,out:"2-70"}],"ရာသီအစပိုင်း (La Liga)":[{h:"Mallorca",a:"Real Madrid",s:"1 - 1",f:"AWAY",hdp:1.25,mm:"ရီးရဲလ် 1+40",ou:2.75,out:"3-80"},{h:"Valencia",a:"Barcelona",s:"1 - 2",f:"AWAY",hdp:0.75,mm:"ဘာစီလိုနာ 1-75",ou:2.75,out:"3-85"}]},
+FRA:{"ပြီးခဲ့သည့်အပတ် (Ligue 1)":[{h:"Monaco",a:"PSG",s:"2 - 4",f:"AWAY",hdp:0.5,mm:"PSG -50",ou:3.25,out:"3+35"},{h:"Marseille",a:"Lille",s:"1 - 1",f:"HOME",hdp:0.25,mm:"မာဆေး -30",ou:2.75,out:"3-80"},{h:"Lyon",a:"Montpellier",s:"1 - 0",f:"HOME",hdp:1.5,mm:"လိုင်ယွန် 1+50",ou:3.25,out:"3+40"},{h:"Nice",a:"Rennes",s:"3 - 2",f:"HOME",hdp:0.25,mm:"နိုက်စ် -20",ou:2.5,out:"2+85"}],"ရာသီအစပိုင်း (Ligue 1)":[{h:"Le Havre",a:"PSG",s:"1 - 4",f:"AWAY",hdp:1.25,mm:"PSG 1+45",ou:3.0,out:"3-25"},{h:"Brest",a:"Marseille",s:"1 - 5",f:"AWAY",hdp:0.25,mm:"မာဆေး -20",ou:2.5,out:"2+90"}]},
+ITA:{"ပြီးခဲ့သည့်အပတ် (Serie A)":[{h:"Inter Milan",a:"Como",s:"2 - 0",f:"HOME",hdp:1.75,mm:"အင်တာ 2-65",ou:3.0,out:"3-35"},{h:"Monza",a:"Juventus",s:"1 - 2",f:"AWAY",hdp:0.75,mm:"ဂျူဗင်တပ် 1-75",ou:2.25,out:"2+35"},{h:"Genoa",a:"Napoli",s:"1 - 2",f:"AWAY",hdp:0.75,mm:"နာပိုလီ 1-80",ou:2.25,out:"2+40"},{h:"Atalanta",a:"Empoli",s:"3 - 2",f:"HOME",hdp:1.5,mm:"အတ္တလန်တာ 1+55",ou:2.75,out:"3-80"},{h:"Verona",a:"AC Milan",s:"0 - 1",f:"AWAY",hdp:1.0,mm:"အေစီမီလန် 1-30",ou:2.75,out:"3-85"}],"ရာသီအစပိုင်း (Serie A)":[{h:"Genoa",a:"Inter Milan",s:"2 - 2",f:"AWAY",hdp:1.0,mm:"အင်တာ 1-35",ou:2.5,out:"2+85"},{h:"AC Milan",a:"Torino",s:"2 - 2",f:"HOME",hdp:1.0,mm:"အေစီမီလန် 1-25",ou:2.5,out:"2+90"}]},
