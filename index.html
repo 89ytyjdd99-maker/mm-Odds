@@ -90,4 +90,59 @@ ITA:{"ပြီးခဲ့သည့်အပတ် (Serie A)":new Array({h:"Int
 GER:{"ပြီးခဲ့သည့်အပတ် (Bundesliga)":new Array({h:"Bayern Munich",a:"RB Leipzig",s:"5 - 1",f:"HOME",hdp:1.5,mm:"ဘိုင်ယန် 1+50",ou:3.5,out:"3+65"},{h:"Leverkusen",a:"Freiburg",s:"5 - 1",f:"HOME",hdp:1.5,mm:"လေဗာကူဆင် 1+60",ou:3.0,out:"3-20"},{h:"Wolfsburg",a:"Dortmund",s:"1 - 3",f:"AWAY",hdp:0.25,mm:"ဒေါ့မွန် -25",ou:3.0,out:"3-15"},{h:"Frankfurt",a:"Mainz",s:"1 - 3",f:"HOME",hdp:0.75,mm:"ဖရန့်ဖတ် 1-75",ou:3.0,out:"3-30"}),"ရာသီအစပိုင်း (Bundesliga)":new Array({h:"Monchengladbach",a:"Leverkusen",s:"2 - 3",f:"AWAY",hdp:1.0,mm:"လေဗာကူဆင် 1-35",ou:3.25,out:"3+35"},{h:"Wolfsburg",a:"Bayern Munich",s:"2 - 3",f:"AWAY",hdp:1.25,mm:"ဘိုင်ယန် 1+45",ou:3.25,out:"3+40"})}
 };
 function evalM(m){
-const parts=m.s.split(" - ");
+const parts=m.s.split(" - ");const hg=Number(parts.at(0)),ag=Number(parts.at(1));
+const bNet=(m.f==="HOME"?hg-ag:ag-hg)-m.hdp;
+const tot=hg+ag,gNet=tot-m.ou;
+return{b:bNet>0?"FAV":(bNet<0?"UD":"PUSH"),g:gNet>0?"OVER":(gNet<0?"UNDER":"PUSH"),tot};
+}
+function selectLeague(c,btn){
+currentLeague=c;
+document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active"));
+btn.classList.add("active");
+const sel=document.getElementById("weekSelect");
+let opt=`<option value="ALL">📅 ရာသီအစမှ အခုထိ ပွဲစဉ်အားလုံး (All Weeks)</option>`;
+Object.keys(db[c]).forEach(w=>opt+=`<option value="${w}">${w}</option>`);
+sel.innerHTML=opt;
+let t=0,ud=0,fv=0,bp=0,ov=0,un=0,gp=0;
+Object.values(db[c]).forEach(arr=>arr.forEach(m=>{
+t++;const r=evalM(m);
+if(r.b==="UD")ud++;else if(r.b==="FAV")fv++;else bp++;
+if(r.g==="OVER")ov++;else if(r.g==="UNDER")un++;else gp++;
+}));
+const p=v=>t?Math.round(v/t*100)+"%":"0%";
+document.getElementById("seasonLeagueTitle").innerText=leagueNames[c]+" (Season Total)";
+document.getElementById("totalMatchesLabel").innerText=t+" ပွဲ";
+document.getElementById("seasonUdCount").innerText=ud;document.getElementById("seasonFavCount").innerText=fv;document.getElementById("seasonBodyPush").innerText=bp;
+document.getElementById("seasonUdPct").innerText=p(ud);document.getElementById("seasonFavPct").innerText=p(fv);document.getElementById("seasonBodyPushPct").innerText=p(bp);
+document.getElementById("seasonOverCount").innerText=ov;document.getElementById("seasonUnderCount").innerText=un;document.getElementById("seasonGoalPush").innerText=gp;
+document.getElementById("seasonOverPct").innerText=p(ov);document.getElementById("seasonUnderPct").innerText=p(un);document.getElementById("seasonGoalPushPct").innerText=p(gp);
+renderMatches();
+}
+function renderMatches(){
+const wk=document.getElementById("weekSelect").value;
+const obj=db[currentLeague];
+let list=new Array();
+if(wk==="ALL")Object.entries(obj).forEach(([k,a])=>a.forEach(i=>list.push({...i,wl:k})));
+else(obj[wk]||new Array()).forEach(i=>list.push({...i,wl:wk}));
+let ud=0,fv=0,bp=0,ov=0,un=0,gp=0,html="";
+list.forEach(m=>{
+const r=evalM(m);
+if(r.b==="UD")ud++;else if(r.b==="FAV")fv++;else bp++;
+if(r.g==="OVER")ov++;else if(r.g==="UNDER")un++;else gp++;
+const udN=m.f==="HOME"?m.a:m.h;
+const hd=m.f==="HOME"?`<span class="fav-star">★</span> ${m.h}`:m.h;
+const ad=m.f==="AWAY"?`${m.a} <span class="fav-star">★</span>`:m.a;
+const cc=r.b==="UD"?"underdog-won":(r.b==="FAV"?"fav-won":"");
+const bP=r.b==="UD"?`<span class="res-pill ud">ဘော်ဒီ: ကြေးအောက် (${udN})</span>`:(r.b==="FAV"?`<span class="res-pill fav">ဘော်ဒီ: ကြေးပေါ်အောင်</span>`:`<span class="res-pill push">ဘော်ဒီ: ပြား</span>`);
+const gP=r.g==="OVER"?`<span class="res-pill over">ဂိုးပေါင်း: ဂိုးပေါ် (${r.tot} ဂိုး)</span>`:(r.g==="UNDER"?`<span class="res-pill under">ဂိုးပေါင်း: ဂိုးအောက် (${r.tot} ဂိုး)</span>`:`<span class="res-pill push">ဂိုးပေါင်း: ပြား (${r.tot} ဂိုး)</span>`);
+html+=`<div class="match-card ${cc}"><div class="odds-header"><span class="mm-badge">ဘော်ဒီ: ${m.mm}</span><span class="mm-badge goal">ဂိုးပေါင်း: ${m.out}</span><span style="font-size:10px;color:#94a3b8">${m.wl}</span></div><div class="teams"><span>${hd}</span><span style="color:#38bdf8;font-size:15px">${m.s}</span><span>${ad}</span></div><div class="results-footer">${bP}${gP}</div></div>`;
+});
+document.getElementById("udCount").innerText=ud;document.getElementById("favCount").innerText=fv;document.getElementById("bPushCount").innerText=bp;
+document.getElementById("overCount").innerText=ov;document.getElementById("underCount").innerText=un;document.getElementById("gPushCount").innerText=gp;
+document.getElementById("matchList").innerHTML=html;
+}
+selectLeague("EPL",document.querySelector(".tab-btn"));
+</script>
+</body>
+</html>
+
